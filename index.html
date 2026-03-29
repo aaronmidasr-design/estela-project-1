@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>medi ink — Paramedical Tattoo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:    #faf6f2;
+  --bg2:   #f3ece4;
+  --skin1: #e8c9b0;
+  --skin2: #d4a882;
+  --skin3: #b8896a;
+  --skin4: #8a5c42;
+  --text:  #2c1f17;
+  --muted: #9a8070;
+  --line:  #e2d5c8;
+  --white: #fffcf9;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: 'Jost', sans-serif; font-weight: 300; overflow-x: hidden; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22px 60px;
+  background: rgba(250,246,242,0.93);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 400; color: var(--text); text-decoration: none; letter-spacing: 0.04em; }
+.logo span { color: var(--skin3); font-style: italic; }
+.nav-links { display: flex; gap: 36px; list-style: none; }
+.nav-links a { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.25s; }
+.nav-links a:hover { color: var(--skin3); }
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.lang-toggle { display: flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 20px; padding: 3px; background: var(--white); }
+.lang-btn { font-family: 'Jost', sans-serif; font-size: 0.65rem; font-weight: 500; letter-spacing: 0.1em; color: var(--muted); background: none; border: none; padding: 5px 11px; border-radius: 16px; cursor: pointer; transition: all 0.25s; }
+.lang-btn.active { background: var(--skin3); color: #fff; }
+.nav-cta { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--white); background: var(--skin3); padding: 11px 26px; border-radius: 2px; text-decoration: none; transition: background 0.25s; }
+.nav-cta:hover { background: var(--skin4); }
+
+/* HERO */
+.hero { min-height: 100vh; display: grid; grid-template-columns: 55% 45%; padding-top: 80px; }
+.hero-left { display: flex; flex-direction: column; justify-content: center; padding: 80px 60px 80px 80px; }
+.hero-pill { display: inline-flex; align-items: center; gap: 10px; background: var(--skin1); color: var(--skin4); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; padding: 8px 18px; border-radius: 20px; margin-bottom: 36px; width: fit-content; opacity: 0; animation: fadeUp 0.9s 0.1s forwards; }
+.hero-pill::before { content: '✦'; font-size: 0.5rem; }
+.hero-title { font-family: 'Playfair Display', serif; font-size: clamp(3rem, 5.5vw, 5rem); font-weight: 400; line-height: 1.1; margin-bottom: 28px; opacity: 0; animation: fadeUp 0.9s 0.25s forwards; }
+.hero-title em { font-style: italic; color: var(--skin3); }
+.hero-sub { font-size: 1rem; color: var(--muted); line-height: 1.85; max-width: 440px; margin-bottom: 48px; opacity: 0; animation: fadeUp 0.9s 0.4s forwards; }
+.hero-btns { display: flex; align-items: center; gap: 24px; opacity: 0; animation: fadeUp 0.9s 0.55s forwards; }
+.btn-fill { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--white); background: var(--skin3); padding: 15px 32px; border-radius: 2px; text-decoration: none; transition: background 0.25s, transform 0.2s; }
+.btn-fill:hover { background: var(--skin4); transform: translateY(-1px); }
+.btn-ghost { font-size: 0.75rem; font-weight: 400; letter-spacing: 0.12em; color: var(--skin3); text-decoration: none; display: flex; align-items: center; gap: 8px; transition: gap 0.25s; }
+.btn-ghost::after { content: '→'; }
+.btn-ghost:hover { gap: 14px; }
+.hero-right { position: relative; overflow: hidden; opacity: 0; animation: fadeIn 1.2s 0.3s forwards; }
+.hero-bg-block { position: absolute; inset: 0; background: linear-gradient(160deg, var(--skin1) 0%, var(--skin2) 60%, var(--skin3) 100%); }
+.hero-dots { position: absolute; top: 40px; right: 40px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; opacity: 0.25; }
+.hero-dot { width: 4px; height: 4px; background: var(--white); border-radius: 50%; }
+.hero-card-float { position: absolute; bottom: 60px; left: -40px; background: var(--white); border-radius: 16px; padding: 20px 28px; box-shadow: 0 20px 60px rgba(44,31,23,0.12); display: flex; align-items: center; gap: 16px; min-width: 260px; }
+.hero-card-icon { width: 48px; height: 48px; background: var(--skin1); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+.hero-card-text .label { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+.hero-card-text .value { font-family: 'Playfair Display', serif; font-size: 1.05rem; color: var(--text); margin-top: 2px; }
+
+/* STRIP */
+.strip { background: var(--skin3); padding: 16px 0; overflow: hidden; }
+.strip-track { display: flex; gap: 48px; animation: marquee 25s linear infinite; width: max-content; }
+.strip-item { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(255,252,249,0.85); white-space: nowrap; display: flex; align-items: center; gap: 48px; }
+.strip-item::after { content: '✦'; font-size: 0.45rem; color: rgba(255,252,249,0.45); }
+
+/* SERVICES */
+.services { padding: 120px 80px; }
+.sec-eyebrow { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: var(--skin3); display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.sec-eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--skin3); }
+.sec-title { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 3.5vw, 3.2rem); font-weight: 400; line-height: 1.2; margin-bottom: 56px; }
+.sec-title em { font-style: italic; color: var(--skin3); }
+.srv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.srv-card { background: var(--white); border-radius: 20px; padding: 40px 28px; border: 1px solid var(--line); transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s; position: relative; overflow: hidden; }
+.srv-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--skin2), var(--skin3)); transform: scaleX(0); transform-origin: left; transition: transform 0.4s; }
+.srv-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(44,31,23,0.1); border-color: var(--skin1); }
+.srv-card:hover::before { transform: scaleX(1); }
+.srv-icon-wrap { width: 52px; height: 52px; background: var(--bg2); border-radius: 13px; display: flex; align-items: center; justify-content: center; margin-bottom: 22px; transition: background 0.3s; }
+.srv-card:hover .srv-icon-wrap { background: var(--skin1); }
+.srv-num { font-family: 'Playfair Display', serif; font-size: 0.8rem; color: var(--skin2); letter-spacing: 0.1em; margin-bottom: 8px; }
+.srv-name { font-family: 'Playfair Display', serif; font-size: 1.2rem; line-height: 1.3; margin-bottom: 12px; }
+.srv-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.8; margin-bottom: 24px; }
+.srv-link { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--skin3); text-decoration: none; display: flex; align-items: center; gap: 6px; transition: gap 0.25s; }
+.srv-card:hover .srv-link { gap: 12px; }
+
+/* BEFORE/AFTER */
+.ba-section { padding: 100px 80px; background: var(--bg2); }
+.ba-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; margin-bottom: 56px; }
+.ba-intro-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.85; align-self: end; }
+.ba-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.ba-card { background: var(--white); border-radius: 16px; overflow: hidden; border: 1px solid var(--line); transition: transform 0.3s, box-shadow 0.3s; }
+.ba-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(44,31,23,0.08); }
+.ba-visual { height: 200px; display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+.ba-before { background: linear-gradient(135deg, #c8a89a, #a87860); display: flex; align-items: center; justify-content: center; }
+.ba-after { background: linear-gradient(135deg, #e8d4c4, #d4b8a0); display: flex; align-items: center; justify-content: center; }
+.ba-side-label { font-size: 0.58rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,252,249,0.85); }
+.ba-divider { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(255,252,249,0.6); }
+.ba-pill { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: var(--white); border-radius: 20px; padding: 5px 12px; font-size: 0.58rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--skin4); box-shadow: 0 4px 16px rgba(44,31,23,0.14); white-space: nowrap; }
+.ba-info { padding: 18px 22px; }
+.ba-service-tag { font-size: 0.62rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--skin3); margin-bottom: 4px; }
+.ba-info-desc { font-size: 0.82rem; color: var(--muted); }
+
+/* ABOUT */
+.about { padding: 120px 80px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+.about-left { position: relative; }
+.about-img { width: 100%; height: 520px; border-radius: 24px; background: linear-gradient(145deg, var(--skin1) 0%, var(--skin2) 50%, var(--skin3) 100%); position: relative; overflow: hidden; }
+.about-img::after { content: '"'; font-family: 'Playfair Display', serif; font-size: 14rem; color: rgba(255,252,249,0.12); position: absolute; bottom: -40px; right: 20px; line-height: 1; }
+.about-floatcard { position: absolute; bottom: -28px; right: -28px; background: var(--white); border-radius: 16px; padding: 22px 26px; max-width: 230px; box-shadow: 0 16px 48px rgba(44,31,23,0.1); border: 1px solid var(--line); }
+.about-float-quote { font-family: 'Playfair Display', serif; font-style: italic; font-size: 0.88rem; color: var(--text); line-height: 1.6; margin-bottom: 10px; }
+.about-float-author { font-size: 0.62rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--skin3); }
+.about-right { padding-left: 16px; }
+.about-body { font-size: 0.9rem; color: var(--muted); line-height: 1.9; margin-bottom: 18px; }
+.about-body strong { color: var(--text); font-weight: 500; }
+.feat-list { list-style: none; margin: 28px 0 36px; display: flex; flex-direction: column; gap: 13px; }
+.feat-item { display: flex; align-items: center; gap: 13px; font-size: 0.87rem; color: var(--text); }
+.feat-check { width: 20px; height: 20px; background: var(--skin1); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.55rem; color: var(--skin4); }
+
+/* STATS */
+.stats-bar { background: var(--text); padding: 60px 80px; display: grid; grid-template-columns: repeat(4,1fr); gap: 40px; }
+.stat-item { text-align: center; }
+.stat-n { font-family: 'Playfair Display', serif; font-size: 3rem; color: var(--skin1); line-height: 1; margin-bottom: 8px; }
+.stat-l { font-size: 0.7rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(250,246,242,0.4); }
+
+/* TESTIMONIALS */
+.testimonials { padding: 120px 80px; background: var(--bg2); }
+.testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; margin-top: 56px; }
+.testi-card { background: var(--white); border-radius: 20px; padding: 36px 30px; border: 1px solid var(--line); position: relative; transition: transform 0.3s, box-shadow 0.3s; }
+.testi-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(44,31,23,0.08); }
+.testi-card::before { content: '"'; font-family: 'Playfair Display', serif; font-size: 5rem; color: var(--skin1); position: absolute; top: 8px; left: 24px; line-height: 1; }
+.stars { color: var(--skin3); font-size: 0.75rem; margin-bottom: 18px; letter-spacing: 2px; }
+.testi-text { font-size: 0.87rem; color: var(--muted); line-height: 1.85; margin-bottom: 22px; font-style: italic; }
+.testi-name { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); }
+.testi-srv { font-size: 0.68rem; color: var(--skin3); margin-top: 3px; }
+
+/* PROCESS */
+.process { padding: 120px 80px; }
+.proc-steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; margin-top: 64px; position: relative; }
+.proc-steps::before { content: ''; position: absolute; top: 27px; left: calc(12.5% + 14px); right: calc(12.5% + 14px); height: 1px; background: var(--line); }
+.proc-step { padding: 0 24px; }
+.proc-dot { width: 54px; height: 54px; border-radius: 50%; border: 1.5px solid var(--skin2); display: flex; align-items: center; justify-content: center; margin-bottom: 26px; background: var(--bg); position: relative; z-index: 1; }
+.proc-dot-n { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--skin3); }
+.proc-title { font-family: 'Playfair Display', serif; font-size: 1.08rem; margin-bottom: 10px; }
+.proc-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.8; }
+
+/* CTA */
+.cta { padding: 100px 80px; background: linear-gradient(135deg, var(--skin2) 0%, var(--skin3) 60%, var(--skin4) 100%); text-align: center; position: relative; overflow: hidden; }
+.cta::before { content: ''; position: absolute; width: 600px; height: 600px; border-radius: 50%; border: 1px solid rgba(255,252,249,0.1); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.cta::after { content: ''; position: absolute; width: 900px; height: 900px; border-radius: 50%; border: 1px solid rgba(255,252,249,0.06); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.cta-eye { font-size: 0.65rem; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,252,249,0.65); margin-bottom: 18px; position: relative; z-index: 1; }
+.cta-title { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 400; color: var(--white); line-height: 1.15; margin-bottom: 18px; position: relative; z-index: 1; }
+.cta-title em { font-style: italic; }
+.cta-sub { font-size: 0.9rem; color: rgba(255,252,249,0.7); margin-bottom: 48px; position: relative; z-index: 1; }
+.cta-btns { display: flex; justify-content: center; align-items: center; gap: 16px; position: relative; z-index: 1; }
+.btn-white { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--skin3); background: var(--white); padding: 15px 32px; border-radius: 2px; text-decoration: none; transition: all 0.25s; }
+.btn-white:hover { background: var(--bg); }
+.btn-outline-w { font-size: 0.75rem; font-weight: 400; letter-spacing: 0.15em; text-transform: uppercase; color: var(--white); border: 1px solid rgba(255,252,249,0.5); padding: 15px 32px; border-radius: 2px; text-decoration: none; transition: all 0.25s; }
+.btn-outline-w:hover { border-color: var(--white); background: rgba(255,252,249,0.1); }
+
+/* FOOTER */
+footer { background: var(--text); padding: 56px 80px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+.foot-logo { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--bg); }
+.foot-logo span { font-style: italic; color: var(--skin2); }
+.foot-tag { font-size: 0.72rem; color: rgba(250,246,242,0.38); letter-spacing: 0.15em; text-transform: uppercase; }
+.foot-copy { font-size: 0.7rem; color: rgba(250,246,242,0.28); }
+
+/* HAMBURGER */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  width: 36px; height: 36px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  z-index: 300;
+}
+.hamburger span {
+  display: block;
+  width: 20px;
+  height: 1.5px;
+  background: var(--text);
+  border-radius: 2px;
+  transition: transform 0.3s, opacity 0.3s;
+  transform-origin: left center;
+}
+.hamburger.open span:nth-child(1) { transform: translateY(1px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-1px) rotate(-45deg); }
+
+/* SIDEBAR OVERLAY */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(44,31,23,0.4);
+  z-index: 250;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.sidebar-overlay.open { opacity: 1; }
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: 280px;
+  background: var(--white);
+  z-index: 260;
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.77,0,0.18,1);
+  display: flex;
+  flex-direction: column;
+  padding: 80px 40px 40px;
+  border-left: 1px solid var(--line);
+}
+.sidebar.open { transform: translateX(0); }
+
+.sidebar-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  color: var(--text);
+  margin-bottom: 48px;
+}
+.sidebar-logo span { font-style: italic; color: var(--skin3); }
+
+.sidebar-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.sidebar-links li a {
+  display: block;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--text);
+  text-decoration: none;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  transition: color 0.2s, padding-left 0.2s;
+}
+.sidebar-links li a:hover { color: var(--skin3); padding-left: 6px; }
+
+.sidebar-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 32px;
+}
+.sidebar-lang {
+  display: flex;
+  gap: 8px;
+}
+.sidebar-lang-btn {
+  font-family: 'Jost', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.sidebar-lang-btn.active { background: var(--skin3); color: #fff; border-color: var(--skin3); }
+.sidebar-cta {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: var(--skin3);
+  padding: 14px 24px;
+  border-radius: 2px;
+  text-decoration: none;
+  text-align: center;
+  transition: background 0.25s;
+}
+.sidebar-cta:hover { background: var(--skin4); }
+
+/* REVEAL */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.75s ease, transform 0.75s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes marquee { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+  nav { padding: 18px 32px; }
+  .services, .ba-section, .about, .testimonials, .process, .cta { padding: 80px 40px; }
+  footer { padding: 48px 40px; }
+  .hero-left { padding: 80px 40px; }
+  .srv-grid { grid-template-columns: 1fr 1fr; }
+  .ba-grid { grid-template-columns: 1fr 1fr; }
+  .testi-grid { grid-template-columns: 1fr 1fr; }
+  .proc-steps { grid-template-columns: 1fr 1fr; gap: 48px; }
+  .proc-steps::before { display: none; }
+  .stats-bar { grid-template-columns: repeat(2,1fr); }
+  .about { grid-template-columns: 1fr; }
+  .about-floatcard { right: 0; }
+  .ba-intro { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  nav { padding: 16px 20px; }
+  .nav-links { display: none; }
+  .nav-cta { display: none; }
+  .hamburger { display: flex; }
+  .hero { grid-template-columns: 1fr; min-height: auto; }
+  .hero-left { padding: 100px 24px 56px; }
+  .hero-right { height: 260px; }
+  .hero-card-float { left: 12px; bottom: 16px; min-width: auto; padding: 14px 16px; }
+  .services, .ba-section, .about, .testimonials, .process, .cta { padding: 60px 24px; }
+  .srv-grid, .ba-grid, .testi-grid { grid-template-columns: 1fr; }
+  .proc-steps { grid-template-columns: 1fr; gap: 36px; }
+  .proc-step { padding: 0; }
+  .stats-bar { grid-template-columns: repeat(2,1fr); padding: 40px 24px; gap: 24px; }
+  .about { gap: 48px; }
+  .about-right { padding-left: 0; }
+  .about-img { height: 300px; }
+  .about-floatcard { position: relative; right: auto; bottom: auto; margin-top: 16px; max-width: 100%; }
+  .hero-btns { flex-direction: column; align-items: flex-start; }
+  .btn-fill { width: 100%; text-align: center; }
+  .cta-btns { flex-direction: column; }
+  .btn-white, .btn-outline-w { width: 100%; text-align: center; }
+  footer { padding: 40px 24px; flex-direction: column; text-align: center; gap: 12px; }
+  .sec-title { font-size: 2rem; margin-bottom: 40px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div style="display:flex; flex-direction:column; gap:6px;">
+    <a href="#" class="logo">medi <span>ink</span></a>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#services" data-i18n="nav_srv">Serviços</a></li>
+    <li><a href="#about" data-i18n="nav_abt">Sobre</a></li>
+    <li><a href="#process" data-i18n="nav_proc">Processo</a></li>
+    <li><a href="#contact" data-i18n="nav_cont">Contato</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btnPT" onclick="setLang('pt')">PT</button>
+      <button class="lang-btn" id="btnEN" onclick="setLang('en')">EN</button>
+    </div>
+    <a href="#contact" class="nav-cta" data-i18n="nav_cta">Agendar</a>
+  </div>
+</nav>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">medi <span>ink</span></div>
+  <ul class="sidebar-links">
+    <li><a href="#services" data-i18n="nav_srv" class="sb-link">Serviços</a></li>
+    <li><a href="#about" data-i18n="nav_abt" class="sb-link">Sobre</a></li>
+    <li><a href="#process" data-i18n="nav_proc" class="sb-link">Processo</a></li>
+    <li><a href="#contact" data-i18n="nav_cont" class="sb-link">Contato</a></li>
+  </ul>
+  <div class="sidebar-bottom">
+    <div class="sidebar-lang">
+      <button class="sidebar-lang-btn active" id="sbBtnPT">PT</button>
+      <button class="sidebar-lang-btn" id="sbBtnEN">EN</button>
+    </div>
+    <a href="#contact" class="sidebar-cta sb-link" data-i18n="nav_cta">Agendar</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-pill" data-i18n="hero_tag">Tatuagem Paramédica</div>
+    <h1 class="hero-title" data-i18n="hero_title">Sua pele,<br><em>restaurada</em><br>com arte</h1>
+    <p class="hero-sub" data-i18n="hero_sub">Micropigmentação paramédica especializada para camuflar cicatrizes, estrias, olheiras e reconstrução de aréolas — resultados naturais e duradouros.</p>
+    <div class="hero-btns">
+      <a href="#contact" class="btn-fill" data-i18n="hero_b1">Agendar Consulta</a>
+      <a href="#services" class="btn-ghost" data-i18n="hero_b2">Ver Serviços</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-bg-block"></div>
+    <div class="hero-dots">
+      <div class="hero-dot"></div><div class="hero-dot"></div><div class="hero-dot"></div><div class="hero-dot"></div><div class="hero-dot"></div>
+      <div class="hero-dot"></div><div class="hero-dot"></div><div class="hero-dot"></div><div class="hero-dot"></div><div class="hero-dot"></div>
+      <div class="hero-dot"></div><div class="hero-dot"></div><div class="hero-dot"></div><div class="hero-dot"></div><div class="hero-dot"></div>
+    </div>
+    <div class="hero-card-float">
+      <div class="hero-card-icon">✦</div>
+      <div class="hero-card-text">
+        <div class="label" data-i18n="card_l">Resultado</div>
+        <div class="value" data-i18n="card_v">Natural & Duradouro</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STRIP -->
+<div class="strip">
+  <div class="strip-track">
+    <div class="strip-item">Scar Camouflage</div><div class="strip-item">Stretch Marks</div>
+    <div class="strip-item">Dark Circle Neutralization</div><div class="strip-item">3D Nipple Restoration</div>
+    <div class="strip-item">Paramedical Tattoo</div><div class="strip-item">Scar Camouflage</div>
+    <div class="strip-item">Stretch Marks</div><div class="strip-item">Dark Circle Neutralization</div>
+    <div class="strip-item">3D Nipple Restoration</div><div class="strip-item">Paramedical Tattoo</div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="reveal">
+    <div class="sec-eyebrow" data-i18n="srv_eye">O Que Fazemos</div>
+    <h2 class="sec-title" data-i18n="srv_title">Nossos <em>Serviços</em></h2>
+  </div>
+  <div class="srv-grid">
+    <div class="srv-card reveal">
+      <div class="srv-icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2 L12 22 M6 8 C6 8 9 11 12 11 C15 11 18 8 18 8" stroke="#b8896a" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="12" cy="2" r="1.5" fill="#b8896a"/><circle cx="12" cy="22" r="1.5" fill="#b8896a"/>
+        </svg>
+      </div>
+      <div class="srv-num">01</div>
+      <div class="srv-name">Scar<br>Camouflage</div>
+      <p class="srv-desc" data-i18n="s1">Camuflagem de cicatrizes cirúrgicas, queimaduras ou lesões com pigmentos personalizados no tom exato da sua pele.</p>
+      <a href="#contact" class="srv-link" data-i18n="lm">Saiba Mais →</a>
+    </div>
+    <div class="srv-card reveal">
+      <div class="srv-icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M4 6 Q7 12 4 18" stroke="#b8896a" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M9 4 Q12 12 9 20" stroke="#b8896a" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M14 4 Q17 12 14 20" stroke="#b8896a" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M19 6 Q22 12 19 18" stroke="#b8896a" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="srv-num">02</div>
+      <div class="srv-name">Stretch Marks<br>Camouflage</div>
+      <p class="srv-desc" data-i18n="s2">Técnica skin color para estrias brancas e prateadas. Abdômen, quadril, seios e coxas com resultados naturais.</p>
+      <a href="#contact" class="srv-link" data-i18n="lm">Saiba Mais →</a>
+    </div>
+    <div class="srv-card reveal">
+      <div class="srv-icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <ellipse cx="12" cy="12" rx="9" ry="5.5" stroke="#b8896a" stroke-width="1.4"/>
+          <ellipse cx="12" cy="12" rx="3.5" ry="2" stroke="#b8896a" stroke-width="1.4"/>
+          <circle cx="12" cy="12" r="1" fill="#b8896a"/>
+        </svg>
+      </div>
+      <div class="srv-num">03</div>
+      <div class="srv-name">Dark Circle<br>Neutralization</div>
+      <p class="srv-desc" data-i18n="s3">Micropigmentação sob os olhos para neutralizar olheiras profundas e equilibrar o tom sem cirurgia.</p>
+      <a href="#contact" class="srv-link" data-i18n="lm">Saiba Mais →</a>
+    </div>
+    <div class="srv-card reveal">
+      <div class="srv-icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8" stroke="#b8896a" stroke-width="1.4"/>
+          <circle cx="12" cy="12" r="3.5" stroke="#b8896a" stroke-width="1.4"/>
+          <circle cx="12" cy="12" r="1.2" fill="#b8896a"/>
+        </svg>
+      </div>
+      <div class="srv-num">04</div>
+      <div class="srv-name">3D Nipple &<br>Areola Restoration</div>
+      <p class="srv-desc" data-i18n="s4">Reconstrução 3D realista de aréola e mamilo, especializada em pós-mastectomia e cirurgias de mama.</p>
+      <a href="#contact" class="srv-link" data-i18n="lm">Saiba Mais →</a>
+    </div>
+  </div>
+</section>
+
+<!-- BEFORE/AFTER -->
+<section class="ba-section" id="results">
+  <div class="ba-intro reveal">
+    <div>
+      <div class="sec-eyebrow" data-i18n="ba_eye">Resultados</div>
+      <h2 class="sec-title" data-i18n="ba_title">Antes &<br><em>Depois</em></h2>
+    </div>
+    <p class="ba-intro-desc" data-i18n="ba_desc">Cada resultado é único e personalizado. Os pigmentos são misturados na hora para combinar perfeitamente com o tom da sua pele.</p>
+  </div>
+  <div class="ba-grid">
+    <div class="ba-card reveal">
+      <div class="ba-visual">
+        <div class="ba-before"><span class="ba-side-label" data-i18n="before">Antes</span></div>
+        <div class="ba-after"><span class="ba-side-label" data-i18n="after">Depois</span></div>
+        <div class="ba-divider"></div>
+        <div class="ba-pill">Scar Camouflage</div>
+      </div>
+      <div class="ba-info">
+        <div class="ba-service-tag" data-i18n="ba1t">Camuflagem de Cicatriz</div>
+        <div class="ba-info-desc" data-i18n="ba1d">Cicatriz de cesárea — 2 sessões</div>
+      </div>
+    </div>
+    <div class="ba-card reveal">
+      <div class="ba-visual">
+        <div class="ba-before" style="background:linear-gradient(135deg,#c0a090,#a08070)"><span class="ba-side-label" data-i18n="before">Antes</span></div>
+        <div class="ba-after" style="background:linear-gradient(135deg,#e0ccbc,#cdb8a8)"><span class="ba-side-label" data-i18n="after">Depois</span></div>
+        <div class="ba-divider"></div>
+        <div class="ba-pill">Stretch Marks</div>
+      </div>
+      <div class="ba-info">
+        <div class="ba-service-tag" data-i18n="ba2t">Camuflagem de Estrias</div>
+        <div class="ba-info-desc" data-i18n="ba2d">Estrias no abdômen — 1 sessão</div>
+      </div>
+    </div>
+    <div class="ba-card reveal">
+      <div class="ba-visual">
+        <div class="ba-before" style="background:linear-gradient(135deg,#b89890,#9a7870)"><span class="ba-side-label" data-i18n="before">Antes</span></div>
+        <div class="ba-after" style="background:linear-gradient(135deg,#dfc8b8,#cbb5a5)"><span class="ba-side-label" data-i18n="after">Depois</span></div>
+        <div class="ba-divider"></div>
+        <div class="ba-pill">Areola Restoration</div>
+      </div>
+      <div class="ba-info">
+        <div class="ba-service-tag" data-i18n="ba3t">Reconstrução de Aréola</div>
+        <div class="ba-info-desc" data-i18n="ba3d">Pós-mastectomia — efeito 3D</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-left reveal">
+    <div class="about-img"></div>
+    <div class="about-floatcard">
+      <div class="about-float-quote" data-i18n="quote">"A arte de restaurar o que a vida deixou marcado."</div>
+      <div class="about-float-author">medi ink studio</div>
+    </div>
+  </div>
+  <div class="about-right reveal">
+    <div class="sec-eyebrow" data-i18n="abt_eye">Sobre a medi ink</div>
+    <h2 class="sec-title" style="margin-bottom:24px;" data-i18n="abt_title">A ciência por<br>trás da <em>beleza</em></h2>
+    <p class="about-body" data-i18n="abt_p1">A <strong>medi ink</strong> é especializada em micropigmentação paramédica — combinando técnica clínica com sensibilidade artística para transformar a relação das pessoas com seus corpos.</p>
+    <p class="about-body" data-i18n="abt_p2">Cada sessão começa com uma análise detalhada do tom de pele, textura e localização. Os pigmentos são misturados na hora para garantir a combinação perfeita.</p>
+    <ul class="feat-list">
+      <li class="feat-item"><div class="feat-check">✓</div><span data-i18n="f1">Pigmentos hipoalergênicos e dermatologicamente testados</span></li>
+      <li class="feat-item"><div class="feat-check">✓</div><span data-i18n="f2">Técnicas internacionais certificadas</span></li>
+      <li class="feat-item"><div class="feat-check">✓</div><span data-i18n="f3">Ambiente clínico com protocolos de biossegurança</span></li>
+      <li class="feat-item"><div class="feat-check">✓</div><span data-i18n="f4">Acompanhamento pós-procedimento incluído</span></li>
+      <li class="feat-item"><div class="feat-check">✓</div><span data-i18n="f5">Consulta inicial gratuita</span></li>
+    </ul>
+    <a href="#contact" class="btn-fill" data-i18n="abt_cta">Agendar Consulta Gratuita</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item reveal"><div class="stat-n">500+</div><div class="stat-l" data-i18n="st1">Clientes Atendidos</div></div>
+  <div class="stat-item reveal"><div class="stat-n">4</div><div class="stat-l" data-i18n="st2">Especializações</div></div>
+  <div class="stat-item reveal"><div class="stat-n">100%</div><div class="stat-l" data-i18n="st3">Personalizado</div></div>
+  <div class="stat-item reveal"><div class="stat-n">5★</div><div class="stat-l" data-i18n="st4">Avaliação Média</div></div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="reveal">
+    <div class="sec-eyebrow" data-i18n="tst_eye">Depoimentos</div>
+    <h2 class="sec-title" data-i18n="tst_title">O que nossas<br><em>clientes dizem</em></h2>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text" data-i18n="t1">"Resultado completamente natural. Minha cicatriz de cesárea praticamente sumiu. Me sinto muito mais confiante!"</p>
+      <div class="testi-name">Ana Carolina S.</div>
+      <div class="testi-srv">Scar Camouflage</div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text" data-i18n="t2">"Fiz a camuflagem de estrias e o resultado superou todas as expectativas. Profissionalismo incrível do início ao fim."</p>
+      <div class="testi-name">Mariana L.</div>
+      <div class="testi-srv">Stretch Marks Camouflage</div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text" data-i18n="t3">"Após a mastectomia eu achei que não ia me sentir inteira novamente. A reconstrução da aréola me devolveu muito da minha autoestima."</p>
+      <div class="testi-name">Patricia M.</div>
+      <div class="testi-srv">3D Areola Restoration</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process" id="process">
+  <div class="reveal">
+    <div class="sec-eyebrow" data-i18n="prc_eye">Como Funciona</div>
+    <h2 class="sec-title" data-i18n="prc_title">O <em>Processo</em></h2>
+  </div>
+  <div class="proc-steps">
+    <div class="proc-step reveal">
+      <div class="proc-dot"><div class="proc-dot-n">01</div></div>
+      <div class="proc-title" data-i18n="p1t">Consulta Inicial</div>
+      <p class="proc-desc" data-i18n="p1d">Avaliação gratuita da área, histórico de saúde e expectativas. Definimos juntos o plano ideal.</p>
+    </div>
+    <div class="proc-step reveal">
+      <div class="proc-dot"><div class="proc-dot-n">02</div></div>
+      <div class="proc-title" data-i18n="p2t">Análise de Cor</div>
+      <p class="proc-desc" data-i18n="p2d">Mistura personalizada de pigmentos no tom exato da sua pele, testado antes de iniciar.</p>
+    </div>
+    <div class="proc-step reveal">
+      <div class="proc-dot"><div class="proc-dot-n">03</div></div>
+      <div class="proc-title" data-i18n="p3t">Procedimento</div>
+      <p class="proc-desc" data-i18n="p3d">Aplicação com equipamento de precisão em ambiente clínico esterilizado.</p>
+    </div>
+    <div class="proc-step reveal">
+      <div class="proc-dot"><div class="proc-dot-n">04</div></div>
+      <div class="proc-title" data-i18n="p4t">Acompanhamento</div>
+      <p class="proc-desc" data-i18n="p4d">Retorno após cicatrização com possíveis retoques para garantir o resultado perfeito.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contact">
+  <div class="cta-eye" data-i18n="cta_eye">Comece Sua Transformação</div>
+  <h2 class="cta-title" data-i18n="cta_title">Sua pele merece<br>se <em>sentir inteira</em></h2>
+  <p class="cta-sub" data-i18n="cta_sub">Consulta inicial gratuita. Sem compromisso.</p>
+  <div class="cta-btns">
+    <a href="https://wa.me/1305000000" class="btn-white" data-i18n="cta_w">WhatsApp</a>
+    <a href="/cdn-cgi/l/email-protection#cfaca0a1bbaebba08fa2aaaba6a6a1a4e1aca0a2" class="btn-outline-w" data-i18n="cta_e">Enviar E-mail</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-logo">medi <span>ink</span></div>
+  <div class="foot-tag">Paramedical Tattoo Studio</div>
+  <div class="foot-copy" data-i18n="foot">© 2025 medi ink. Todos os direitos reservados.</div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+const T = {
+  pt: {
+    nav_srv:'Serviços',nav_abt:'Sobre',nav_proc:'Processo',nav_cont:'Contato',nav_cta:'Agendar',
+    hero_tag:'Tatuagem Paramédica',
+    hero_title:'Sua pele,<br><em>restaurada</em><br>com arte',
+    hero_sub:'Micropigmentação paramédica especializada para camuflar cicatrizes, estrias, olheiras e reconstrução de aréolas — resultados naturais e duradouros.',
+    hero_b1:'Agendar Consulta',hero_b2:'Ver Serviços',
+    card_l:'Resultado',card_v:'Natural & Duradouro',
+    srv_eye:'O Que Fazemos',srv_title:'Nossos <em>Serviços</em>',
+    s1:'Camuflagem de cicatrizes cirúrgicas, queimaduras ou lesões com pigmentos personalizados no tom exato da sua pele.',
+    s2:'Técnica skin color para estrias brancas e prateadas. Abdômen, quadril, seios e coxas com resultados naturais.',
+    s3:'Micropigmentação sob os olhos para neutralizar olheiras profundas e equilibrar o tom sem cirurgia.',
+    s4:'Reconstrução 3D realista de aréola e mamilo, especializada em pós-mastectomia e cirurgias de mama.',
+    lm:'Saiba Mais →',
+    ba_eye:'Resultados',ba_title:'Antes &<br><em>Depois</em>',
+    ba_desc:'Cada resultado é único e personalizado. Os pigmentos são misturados na hora para combinar perfeitamente com o tom da sua pele.',
+    before:'Antes',after:'Depois',
+    ba1t:'Camuflagem de Cicatriz',ba1d:'Cicatriz de cesárea — 2 sessões',
+    ba2t:'Camuflagem de Estrias',ba2d:'Estrias no abdômen — 1 sessão',
+    ba3t:'Reconstrução de Aréola',ba3d:'Pós-mastectomia — efeito 3D',
+    abt_eye:'Sobre a medi ink',abt_title:'A ciência por<br>trás da <em>beleza</em>',
+    abt_p1:'A <strong>medi ink</strong> é especializada em micropigmentação paramédica — combinando técnica clínica com sensibilidade artística para transformar a relação das pessoas com seus corpos.',
+    abt_p2:'Cada sessão começa com uma análise detalhada do tom de pele, textura e localização. Os pigmentos são misturados na hora para garantir a combinação perfeita.',
+    f1:'Pigmentos hipoalergênicos e dermatologicamente testados',f2:'Técnicas internacionais certificadas',
+    f3:'Ambiente clínico com protocolos de biossegurança',f4:'Acompanhamento pós-procedimento incluído',f5:'Consulta inicial gratuita',
+    abt_cta:'Agendar Consulta Gratuita',
+    st1:'Clientes Atendidos',st2:'Especializações',st3:'Personalizado',st4:'Avaliação Média',
+    tst_eye:'Depoimentos',tst_title:'O que nossas<br><em>clientes dizem</em>',
+    t1:'"Resultado completamente natural. Minha cicatriz de cesárea praticamente sumiu. Me sinto muito mais confiante!"',
+    t2:'"Fiz a camuflagem de estrias e o resultado superou todas as expectativas. Profissionalismo incrível do início ao fim."',
+    t3:'"Após a mastectomia eu achei que não ia me sentir inteira novamente. A reconstrução da aréola me devolveu muito da minha autoestima."',
+    prc_eye:'Como Funciona',prc_title:'O <em>Processo</em>',
+    p1t:'Consulta Inicial',p1d:'Avaliação gratuita da área, histórico de saúde e expectativas. Definimos juntos o plano ideal.',
+    p2t:'Análise de Cor',p2d:'Mistura personalizada de pigmentos no tom exato da sua pele, testado antes de iniciar.',
+    p3t:'Procedimento',p3d:'Aplicação com equipamento de precisão em ambiente clínico esterilizado.',
+    p4t:'Acompanhamento',p4d:'Retorno após cicatrização com possíveis retoques para garantir o resultado perfeito.',
+    cta_eye:'Comece Sua Transformação',cta_title:'Sua pele merece<br>se <em>sentir inteira</em>',
+    cta_sub:'Consulta inicial gratuita. Sem compromisso.',cta_w:'WhatsApp',cta_e:'Enviar E-mail',
+    quote:'"A arte de restaurar o que a vida deixou marcado."',
+    foot:'© 2025 medi ink. Todos os direitos reservados.'
+  },
+  en: {
+    nav_srv:'Services',nav_abt:'About',nav_proc:'Process',nav_cont:'Contact',nav_cta:'Book Now',
+    hero_tag:'Paramedical Tattoo',
+    hero_title:'Your skin,<br><em>restored</em><br>with art',
+    hero_sub:'Specialized paramedical micropigmentation to camouflage scars, stretch marks, dark circles and areola reconstruction — natural, long-lasting results.',
+    hero_b1:'Book a Consultation',hero_b2:'Our Services',
+    card_l:'Result',card_v:'Natural & Long-Lasting',
+    srv_eye:'What We Do',srv_title:'Our <em>Services</em>',
+    s1:'Camouflage of surgical scars, burns or injuries with custom pigments matched exactly to your skin tone.',
+    s2:'Skin color technique for white and silver stretch marks. Abdomen, hips, breasts and thighs — natural results.',
+    s3:'Micropigmentation under the eyes to neutralize deep dark circles and balance skin tone without surgery.',
+    s4:'Realistic 3D areola and nipple reconstruction, specialized for post-mastectomy and breast surgery patients.',
+    lm:'Learn More →',
+    ba_eye:'Results',ba_title:'Before &<br><em>After</em>',
+    ba_desc:'Every result is unique and personalized. Pigments are blended on the spot to perfectly match your skin tone.',
+    before:'Before',after:'After',
+    ba1t:'Scar Camouflage',ba1d:'C-section scar — 2 sessions',
+    ba2t:'Stretch Mark Camouflage',ba2d:'Abdominal stretch marks — 1 session',
+    ba3t:'Areola Reconstruction',ba3d:'Post-mastectomy — 3D effect',
+    abt_eye:'About medi ink',abt_title:'The science<br>behind <em>beauty</em>',
+    abt_p1:'<strong>medi ink</strong> specializes in paramedical micropigmentation — blending clinical technique with artistic sensitivity to transform how people feel about their bodies.',
+    abt_p2:'Each session begins with a detailed analysis of skin tone, texture and location. Pigments are blended on the spot for the perfect match.',
+    f1:'Hypoallergenic, dermatologically tested pigments',f2:'Internationally certified techniques',
+    f3:'Clinical setting with biosafety protocols',f4:'Post-procedure follow-up included',f5:'Free initial consultation',
+    abt_cta:'Book a Free Consultation',
+    st1:'Clients Served',st2:'Specializations',st3:'Customized',st4:'Average Rating',
+    tst_eye:'Testimonials',tst_title:'What our<br><em>clients say</em>',
+    t1:'"Completely natural result. My C-section scar practically disappeared. I feel so much more confident!"',
+    t2:'"I got stretch mark camouflage and the result exceeded all my expectations. Incredible professionalism from start to finish."',
+    t3:'"After my mastectomy I thought I\'d never feel whole again. The areola reconstruction gave me back so much of my self-esteem."',
+    prc_eye:'How It Works',prc_title:'The <em>Process</em>',
+    p1t:'Initial Consultation',p1d:'Free evaluation of the area, health history and expectations. We define the ideal plan together.',
+    p2t:'Color Analysis',p2d:'Custom pigment blend matched exactly to your skin tone, tested before starting.',
+    p3t:'Procedure',p3d:'Application with precision equipment in a sterile clinical environment.',
+    p4t:'Follow-up',p4d:'Return after healing with possible touch-ups to ensure a perfect, long-lasting result.',
+    cta_eye:'Begin Your Transformation',cta_title:'Your skin deserves<br>to feel <em>whole again</em>',
+    cta_sub:'Free initial consultation. No commitment.',cta_w:'WhatsApp',cta_e:'Send an Email',
+    quote:'"The art of restoring what life has left its mark on."',
+    foot:'© 2025 medi ink. All rights reserved.'
+  }
+};
+
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  const ham = document.getElementById('hamburger');
+  const isOpen = sidebar.classList.contains('open');
+  if (isOpen) {
+    sidebar.classList.remove('open');
+    ham.classList.remove('open');
+    overlay.classList.remove('open');
+    setTimeout(() => { overlay.style.display = 'none'; }, 300);
+    document.body.style.overflow = '';
+  } else {
+    overlay.style.display = 'block';
+    setTimeout(() => { overlay.classList.add('open'); }, 10);
+    sidebar.classList.add('open');
+    ham.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+// SIDEBAR
+document.getElementById('hamburger').addEventListener('click', toggleSidebar);
+document.getElementById('sidebarOverlay').addEventListener('click', toggleSidebar);
+document.querySelectorAll('.sb-link').forEach(el => el.addEventListener('click', toggleSidebar));
+document.getElementById('sbBtnPT').addEventListener('click', () => setLang('pt'));
+document.getElementById('sbBtnEN').addEventListener('click', () => setLang('en'));
+
+function setLang(lang) {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (T[lang][k] !== undefined) el.innerHTML = T[lang][k];
+  });
+  document.getElementById('btnPT').classList.toggle('active', lang==='pt');
+  document.getElementById('btnEN').classList.toggle('active', lang==='en');
+  document.getElementById('sbBtnPT').classList.toggle('active', lang==='pt');
+  document.getElementById('sbBtnEN').classList.toggle('active', lang==='en');
+  document.documentElement.lang = lang;
+}
+
+if ((navigator.language||'').toLowerCase().startsWith('en')) setLang('en');
+
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+[...document.querySelectorAll('.srv-card')].forEach((c,i) => { c.style.transitionDelay = (i*0.1)+'s'; });
+[...document.querySelectorAll('.ba-card')].forEach((c,i) => { c.style.transitionDelay = (i
